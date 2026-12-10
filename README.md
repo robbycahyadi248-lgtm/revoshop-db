@@ -44,8 +44,8 @@ revoshop_db/
 ├── schema.sql    # definisi tabel
 ├── seed.sql      # data contoh
 ├── queries.sql   # contoh query (WHERE + ORDER BY + LIMIT)
-├── docs/
-│   └── erd.png   # diagram ERD
+├── DOCS/
+│   └── ERD.png   # diagram ERD
 ├── .gitignore
 └── README.md
 ```
