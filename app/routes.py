@@ -1,6 +1,6 @@
-from flask import Flask, jsonify
+from flask import jsonify
 
-app = Flask(__name__)
+from app import app
 
 products = [
     {"id": 1, "name": "Kaos Polos", "price": 75000},
