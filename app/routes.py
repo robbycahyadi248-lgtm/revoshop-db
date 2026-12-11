@@ -1,6 +1,8 @@
-from flask import jsonify
+from flask import jsonify, request
+from werkzeug.security import generate_password_hash
 
-from app import app
+from app import app, db
+from app.models import User
 
 products = [
     {"id": 1, "name": "Kaos Polos", "price": 75000},
@@ -20,3 +22,44 @@ def get_product(product_id):
         if p["id"] == product_id:
             return jsonify(p)
     return jsonify({"error": "Product not found"}), 404
+
+
+def user_to_dict(user):
+    # password_hash sengaja tidak dikembalikan
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "created_at": user.created_at.isoformat() if user.created_at else None,
+    }
+
+
+@app.route("/register", methods=["POST"])
+def register():
+    data = request.get_json(silent=True) or {}
+    username = data.get("username")
+    email = data.get("email")
+    password = data.get("password")
+
+    if not username or not email or not password:
+        return jsonify({"error": "username, email, and password are required"}), 400
+
+    if User.query.filter_by(email=email).first():
+        return jsonify({"error": "Email already registered"}), 409
+
+    user = User(
+        username=username,
+        email=email,
+        password_hash=generate_password_hash(password),
+    )
+    db.session.add(user)
+    db.session.commit()
+    return jsonify(user_to_dict(user)), 201
+
+
+@app.route("/users/<int:user_id>")
+def get_user(user_id):
+    user = db.session.get(User, user_id)
+    if user is None:
+        return jsonify({"error": "User not found"}), 404
+    return jsonify(user_to_dict(user)), 200
