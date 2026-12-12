@@ -91,3 +91,17 @@ def update_user(user_id):
 
     db.session.commit()
     return jsonify(user_to_dict(user)), 200
+
+@app.route("/users/<int:user_id>", methods=["DELETE"])
+def delete_user(user_id):
+    user = db.session.get(User, user_id)
+    if user is None:
+        return jsonify({"error": "User not found"}), 404
+
+    # User yang sudah punya order tidak boleh dihapus (menjaga relasi orders)
+    if user.orders:
+        return jsonify({"error": "User has orders and cannot be deleted"}), 409
+
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({"message": "User deleted"}), 200
