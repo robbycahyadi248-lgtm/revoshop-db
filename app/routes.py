@@ -63,3 +63,31 @@ def get_user(user_id):
     if user is None:
         return jsonify({"error": "User not found"}), 404
     return jsonify(user_to_dict(user)), 200
+
+
+@app.route("/users/<int:user_id>", methods=["PUT"])
+def update_user(user_id):
+    user = db.session.get(User, user_id)
+    if user is None:
+        return jsonify({"error": "User not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    username = data.get("username")
+    email = data.get("email")
+    password = data.get("password")
+
+    if not username or not email:
+        return jsonify({"error": "username and email are required"}), 400
+
+    # Email boleh sama dengan miliknya sendiri, tapi tidak boleh milik user lain
+    existing = User.query.filter_by(email=email).first()
+    if existing and existing.id != user.id:
+        return jsonify({"error": "Email already registered"}), 409
+
+    user.username = username
+    user.email = email
+    if password:
+        user.password_hash = generate_password_hash(password)
+
+    db.session.commit()
+    return jsonify(user_to_dict(user)), 200
