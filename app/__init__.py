@@ -12,6 +12,8 @@ migrate = Migrate(app, db)
 
 # Diimpor di bawah supaya tidak terjadi circular import
 from app import models  # noqa: E402,F401
+from app.routes.auth import auth_bp  # noqa: E402
 from app.routes.users import users_bp  # noqa: E402
 
 app.register_blueprint(users_bp)
+app.register_blueprint(auth_bp)
