@@ -2,6 +2,13 @@ from datetime import datetime
 
 from app import db
 
+def _num(value):
+    """Numeric/Decimal -> float supaya aman untuk jsonify()."""
+    return float(value) if value is not None else None
+
+def _dt(value):
+    return value.isoformat() if value else None 
+
 # Association table many-to-many orders <-> products (sesuai ERD)
 order_items = db.Table(
     "order_items",
@@ -25,7 +32,14 @@ class User(db.Model):
     role = db.Column(db.String(20), nullable=False, server_default="customer")
     orders = db.relationship("Order", back_populates="user")
 
-
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "username": self.username,
+            "email": self.email,
+            "role": self.role,
+            "created_at": _dt(self.created_at),
+        }
 class Category(db.Model):
     __tablename__ = "categories"
 
