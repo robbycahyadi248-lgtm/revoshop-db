@@ -9,6 +9,9 @@ def _num(value):
 def _dt(value):
     return value.isoformat() if value else None 
 
+def _num(value):    # mengubah Decimal (tipe kolom Numeric) jadi angka biasa supaya bisa jadi JSON
+    return float(value) if value is not None else None
+
 # Association table many-to-many orders <-> products (sesuai ERD)
 order_items = db.Table(
     "order_items",
@@ -61,6 +64,16 @@ class Product(db.Model):
 
     category = db.relationship("Category", back_populates="products")
     orders = db.relationship("Order", secondary=order_items, back_populates="products")
+
+    def to_dict(self):
+        return {
+            "product_id": self.product_id,
+            "category_id": self.category_id,
+            "name": self.name,
+            "price": _num(self.price),
+            "stock": self.stock,
+            "created_at": _dt(self.created_at),
+        }
 
 
 class Order(db.Model):
