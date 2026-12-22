@@ -51,6 +51,15 @@ class Category(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     products = db.relationship("Product", back_populates="category")
 
+    def to_dict(self, include_products=False):
+        data = {
+            "category_id": self.category_id,
+            "name": self.name,
+            "created_at": _dt(self.created_at),
+        }
+        if include_products:
+            data["products"] = [p.to_dict() for p in self.products]
+        return data
 
 class Product(db.Model):
     __tablename__ = "products"
