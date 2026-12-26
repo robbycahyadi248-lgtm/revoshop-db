@@ -95,3 +95,38 @@ class Order(db.Model):
 
     user = db.relationship("User", back_populates="orders")
     products = db.relationship("Product", secondary=order_items, back_populates="orders")
+
+    def to_dict(self, include_items=False):
+        data = {
+            "order_id": self.order_id,
+            "user_id": self.user_id,
+            "order_date": _dt(self.order_date),
+            "status": self.status,
+        }
+        if include_items:
+            rows = db.session.execute(
+                db.select(
+                    order_items.c.order_item_id,
+                    order_items.c.product_id,
+                    Product.name,
+                    order_items.c.quantity,
+                    order_items.c.unit_price,
+                )
+                .select_from(order_items)
+                .join(Product, Product.product_id == order_items.c.product_id)
+                .where(order_items.c.order_id == self.order_id)
+                .order_by(order_items.c.order_item_id)
+            ).all()
+            data["items"] = [
+                {
+                    "order_item_id": r.order_item_id,
+                    "product_id": r.product_id,
+                    "product_name": r.name,
+                    "quantity": r.quantity,
+                    "unit_price": _num(r.unit_price),
+                    "subtotal": _num(r.quantity * r.unit_price),
+                }
+                for r in rows
+            ]
+            data["total"] = sum(i["subtotal"] for i in data["items"])
+        return data
