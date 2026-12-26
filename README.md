@@ -183,8 +183,4 @@ Cara memakainya: di Postman klik **Import**, pilih file tersebut, jalankan serve
 
 ### Postman
 
-[Download Postman Collection](DOCS/Revoshop API.postman_collection.json)
-
-### pgAdmin
-
-![Tabel di pgAdmin](DOCS/screenshots/pgadmin-tables.png)
+[Download Postman Collection](DOCS/revoshop-api.postman_collection.json)
