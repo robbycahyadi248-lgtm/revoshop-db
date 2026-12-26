@@ -1,11 +1,18 @@
 import os
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 class Config:
-    # Format: postgresql://user:password@host:port/dbname
-    # Nilai asli disimpan di file .env (jangan di-commit)
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL",
-        "postgresql://postgres:Robby2001$@localhost:5432/revoshop_db",
-    )
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
+    SECRET_KEY = os.getenv("SECRET_KEY")
+    DEBUG = os.getenv("FLASK_DEBUG", "0") == "1"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+
+if not Config.SQLALCHEMY_DATABASE_URI:
+    raise RuntimeError(
+        "DATABASE_URL belum diatur. Salin .env.example menjadi .env lalu isi nilainya."
+    )
